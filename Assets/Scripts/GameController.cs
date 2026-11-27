@@ -56,10 +56,18 @@ public class GameController : MonoBehaviour
     private GameObject currentRoomObject;
     private DefaultMenuButtonHandler currentMenuButtonHandler;
     private float buttonDebounceTime = 0f;
+    private GameObject interactButton;
 
     void Start()
     {
         instance = this;
+        if (Application.isMobilePlatform && touchPad)
+        {
+            // The touch joystick and talk button are disabled in the scene; use them on phones and tablets.
+            Transform canvas = touchPad.GetComponentInParent<Canvas>(true).rootCanvas.transform;
+            Transform button = canvas.Find("InteractButton");
+            if (button) interactButton = button.gameObject;
+        }
         combatIntroScreen.SetActive(false);
         if (!resourcesLoaded)
         {
@@ -102,6 +110,14 @@ public class GameController : MonoBehaviour
 
     void Update()
     {
+        if (Application.isMobilePlatform && touchPad)
+        {
+            // Show the touch controls only while the world HUD is visible (hidden in menus).
+            bool show = bottomview && bottomview.activeInHierarchy;
+            if (touchPad.gameObject.activeSelf != show) touchPad.gameObject.SetActive(show);
+            if (interactButton && interactButton.activeSelf != show) interactButton.SetActive(show);
+        }
+
         // Get all Gamepad inputs
         float h = Input.GetAxis("Horizontal");
         float v = Input.GetAxis("Vertical");
