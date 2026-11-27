@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+# Build a signed Android APK of SinjidRemake from the command line.
+#
+# Usage: scripts/build-android.sh
+#
+# Environment:
+#   SINJID_UNITY_MODE   docker | local | auto (default auto: local editor if found, else the GameCI image)
+#   UNITY_PATH          local editor binary (default: unity-editor on PATH, then the Unity Hub install path)
+#   SINJID_UNITY_IMAGE  container image (default unityci/editor:ubuntu-6000.2.6f2-android-4.0.0)
+#   SINJID_KEYSTORE, SINJID_KEYSTORE_PASS, SINJID_KEY_ALIAS, SINJID_KEY_PASS
+#                       release signing; also read from ~/.android-keystores/sinjid.env if present
+#   SINJID_PACKAGE_ID   package name override (default com.adamkatav.sinjidremake)
+#   License (container mode), first match wins:
+#     UNITY_LICENSE_FILE or ~/.local/share/unity3d/Unity/Unity_lic.ulf  mounted into the container
+#     UNITY_EMAIL + UNITY_PASSWORD (+ UNITY_SERIAL)                     batchmode activation, GameCI style
+set -euo pipefail
+
+UNITY_VERSION=6000.2.6f2
+PROJECT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LOG_REL=Builds/android-build.log
+MODE="${SINJID_UNITY_MODE:-auto}"
+IMAGE="${SINJID_UNITY_IMAGE:-unityci/editor:ubuntu-${UNITY_VERSION}-android-4.0.0}"
+
+# shellcheck disable=SC1090
+[ -f "$HOME/.android-keystores/sinjid.env" ] && . "$HOME/.android-keystores/sinjid.env"
+if [ -z "${SINJID_KEYSTORE:-}" ] || [ -z "${SINJID_KEYSTORE_PASS:-}" ] || [ -z "${SINJID_KEY_ALIAS:-}" ] || [ -z "${SINJID_KEY_PASS:-}" ]; then
+  echo "WARNING: signing variables are not all set; the APK will be signed with the DEBUG key." >&2
+fi
+
+find_local_unity() {
+  if [ -n "${UNITY_PATH:-}" ]; then echo "$UNITY_PATH"; return; fi
+  command -v unity-editor 2>/dev/null && return
+  local hub="$HOME/Unity/Hub/Editor/$UNITY_VERSION/Editor/Unity"
+  [ -x "$hub" ] && echo "$hub"
+}
+
+find_runtime() {
+  for r in podman docker; do command -v "$r" >/dev/null 2>&1 && { echo "$r"; return; }; done
+}
+
+if [ "$MODE" = auto ]; then
+  if [ -n "$(find_local_unity)" ]; then MODE=local
+  elif [ -n "$(find_runtime)" ]; then MODE=docker
+  else echo "No local Unity $UNITY_VERSION and no podman/docker found." >&2; exit 2; fi
+fi
+
+mkdir -p "$PROJECT/Builds"
+UNITY_ARGS=(-batchmode -nographics -quit -buildTarget Android -executeMethod BuildScript.Android)
+echo "Mode: $MODE. Log: $PROJECT/$LOG_REL (tail -f it to watch the build)."
+
+set +e
+case "$MODE" in
+  local)
+    UNITY="$(find_local_unity)"
+    [ -n "$UNITY" ] || { echo "Local Unity not found; set UNITY_PATH." >&2; exit 2; }
+    "$UNITY" "${UNITY_ARGS[@]}" -projectPath "$PROJECT" -logFile "$PROJECT/$LOG_REL"
+    STATUS=$?
+    ;;
+  docker)
+    RUNTIME="$(find_runtime)"
+    [ -n "$RUNTIME" ] || { echo "Neither podman nor docker is installed." >&2; exit 2; }
+    RUN=("$RUNTIME" run --rm --security-opt label=disable -v "$PROJECT:/project" -w /project
+         -e SINJID_PACKAGE_ID -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL)
+
+    LICENSE_FILE="${UNITY_LICENSE_FILE:-$HOME/.local/share/unity3d/Unity/Unity_lic.ulf}"
+    if [ -f "$LICENSE_FILE" ]; then
+      RUN+=(-v "$LICENSE_FILE:/root/.local/share/unity3d/Unity/Unity_lic.ulf:ro")
+    elif [ -z "${UNITY_EMAIL:-}" ] || [ -z "${UNITY_PASSWORD:-}" ]; then
+      echo "No Unity license: set UNITY_EMAIL and UNITY_PASSWORD (and UNITY_SERIAL for Plus/Pro)," >&2
+      echo "or provide ~/.local/share/unity3d/Unity/Unity_lic.ulf or UNITY_LICENSE_FILE." >&2
+      exit 3
+    fi
+
+    if [ -n "${SINJID_KEYSTORE:-}" ]; then
+      RUN+=(-v "$SINJID_KEYSTORE:/keystore/sinjid.keystore:ro" -e SINJID_KEYSTORE=/keystore/sinjid.keystore
+            -e SINJID_KEYSTORE_PASS -e SINJID_KEY_ALIAS -e SINJID_KEY_PASS)
+    fi
+
+    # Credentials are passed by name (-e VAR) and expanded only inside the container.
+    # Activation output goes to a file inside the container so it never reaches this terminal.
+    INNER='
+      set -u
+      activated=0
+      if [ ! -f /root/.local/share/unity3d/Unity/Unity_lic.ulf ] && [ -n "${UNITY_EMAIL:-}" ]; then
+        if [ -n "${UNITY_SERIAL:-}" ]; then
+          unity-editor -batchmode -nographics -quit -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -serial "$UNITY_SERIAL" -logFile /tmp/activate.log >/dev/null 2>&1
+        else
+          unity-editor -batchmode -nographics -quit -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile /tmp/activate.log >/dev/null 2>&1
+        fi
+        a=$?; [ $a -eq 0 ] || { echo "Unity activation failed (exit $a)."; exit $a; }
+        activated=1
+      fi
+      unity-editor "$@" -projectPath /project -logFile /project/'"$LOG_REL"'
+      s=$?
+      if [ $activated -eq 1 ] && [ -n "${UNITY_SERIAL:-}" ]; then
+        unity-editor -batchmode -nographics -quit -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile /tmp/return.log >/dev/null 2>&1
+      fi
+      exit $s'
+    "${RUN[@]}" "$IMAGE" bash -c "$INNER" unity "${UNITY_ARGS[@]}"
+    STATUS=$?
+    ;;
+  *) echo "Unknown SINJID_UNITY_MODE: $MODE" >&2; exit 2 ;;
+esac
+set -e
+
+VERSION="$(sed -n 's/^  bundleVersion: //p' "$PROJECT/ProjectSettings/ProjectSettings.asset" | tr -d '\r')"
+APK="$PROJECT/Builds/Android/SinjidRemake-$VERSION.apk"
+if [ "$STATUS" -eq 0 ] && [ -f "$APK" ]; then
+  echo "Build succeeded: $APK"
+else
+  echo "Build failed (Unity exit code $STATUS). See $PROJECT/$LOG_REL" >&2
+  [ "$STATUS" -eq 0 ] && STATUS=1
+fi
+exit "$STATUS"
