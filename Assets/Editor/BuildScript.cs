@@ -11,6 +11,7 @@ using UnityEngine;
 ///   Unity -batchmode -nographics -quit -projectPath . -buildTarget Android -executeMethod BuildScript.Android
 /// Environment variables:
 ///   SINJID_PACKAGE_ID     package name (default com.adamkatav.sinjidremake)
+///   SINJID_ANDROID_ARCHS  optional, e.g. "ARM64,X86_64" for an emulator test build; the APK name gets a suffix
 ///   SINJID_KEYSTORE, SINJID_KEYSTORE_PASS, SINJID_KEY_ALIAS, SINJID_KEY_PASS
 ///                         release signing; if any is missing the build uses the debug key
 /// </summary>
@@ -43,19 +44,39 @@ public static class BuildScript
             }
 
             Directory.CreateDirectory(OutputDir);
-            string apk = Path.Combine(OutputDir, $"SinjidRemake-{PlayerSettings.bundleVersion}.apk");
+            string archs = Env("SINJID_ANDROID_ARCHS");
+            AndroidArchitecture originalArchs = PlayerSettings.Android.targetArchitectures;
+            string suffix = "";
+            if (archs != null)
+            {
+                PlayerSettings.Android.targetArchitectures = archs.Split(',')
+                    .Select(a => (AndroidArchitecture)Enum.Parse(typeof(AndroidArchitecture), a.Trim(), true))
+                    .Aggregate(AndroidArchitecture.None, (all, a) => all | a);
+                suffix = "-" + archs.Replace(",", "-").Replace(" ", "").ToLowerInvariant();
+                Debug.Log($"[BuildScript] Target architectures: {PlayerSettings.Android.targetArchitectures}");
+            }
+            string apk = Path.Combine(OutputDir, $"SinjidRemake-{PlayerSettings.bundleVersion}{suffix}.apk");
 
             Debug.Log($"[BuildScript] Building {apk}\n  package: {packageId}\n  version: {PlayerSettings.bundleVersion} " +
                       $"(code {PlayerSettings.Android.bundleVersionCode})\n  scenes: {string.Join(", ", scenes)}");
 
-            BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            BuildReport report;
+            try
             {
-                scenes = scenes,
-                locationPathName = apk,
-                target = BuildTarget.Android,
-                targetGroup = BuildTargetGroup.Android,
-                options = BuildOptions.None,
-            });
+                report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = scenes,
+                    locationPathName = apk,
+                    target = BuildTarget.Android,
+                    targetGroup = BuildTargetGroup.Android,
+                    options = BuildOptions.None,
+                });
+            }
+            finally
+            {
+                // A test build must not change the saved player settings (release stays ARM64 only).
+                PlayerSettings.Android.targetArchitectures = originalArchs;
+            }
 
             BuildSummary summary = report.summary;
             Debug.Log($"[BuildScript] Result: {summary.result}\n  output: {summary.outputPath}\n" +
