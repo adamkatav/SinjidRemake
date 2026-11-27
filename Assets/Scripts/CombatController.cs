@@ -246,7 +246,7 @@ public class CombatController : MonoBehaviour
         lifepotionstext.text = GameController.LifePotions.ToString();
         manapotionstext.text = GameController.ManaPotions.ToString();
         trainingInfo.SetActive(isTraining);
-        expGain.text = Localization.GetText(2133) + trainingXp;
+        expGain.text = Localization.GetText(2133) + " " + trainingXp;
         currentEng.text = GameController.Eng.ToString("F0");
         engBar.value = GameController.Eng / GameController.MaxEng;
     }

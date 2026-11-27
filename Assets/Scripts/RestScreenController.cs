@@ -48,7 +48,7 @@ public class RestScreenController : DefaultMenuButtonHandler
         playericon.sprite = GameController.PlayerChar.icon;
         level.text = "Level: " + GameController.Level;
         mClass.text = GameController.MyClassname;
-        gold.text = Localization.GetText(1296) + GameController.Gold.ToString();
+        gold.text = Localization.GetText(1296) + " " + GameController.Gold;
         lifepotions.text = "x " + GameController.LifePotions;
         manapotions.text = "x " + GameController.ManaPotions;
         physDmg.text = "" + GameController.GetPhysDmg();
@@ -58,7 +58,7 @@ public class RestScreenController : DefaultMenuButtonHandler
         strength.text = GameController.Strength.ToString();
         dex.text = GameController.Dex.ToString();
         magic.text = GameController.Magic.ToString();
-        restsremainingNumber.text = GameController.RestsRemaining.ToString();
+        restsremainingNumber.text = " " + GameController.RestsRemaining;
     }
 
     public void OnRest()
