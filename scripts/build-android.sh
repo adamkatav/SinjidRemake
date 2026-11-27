@@ -10,6 +10,7 @@
 #   SINJID_KEYSTORE, SINJID_KEYSTORE_PASS, SINJID_KEY_ALIAS, SINJID_KEY_PASS
 #                       release signing; also read from ~/.android-keystores/sinjid.env if present
 #   SINJID_PACKAGE_ID   package name override (default com.adamkatav.sinjidremake)
+#   SINJID_BWS_PROJECT  Bitwarden Secrets Manager project holding UNITY_EMAIL/UNITY_PASSWORD/UNITY_SERIAL
 #   License (container mode), first match wins:
 #     UNITY_LICENSE_FILE or ~/.local/share/unity3d/Unity/Unity_lic.ulf  mounted into the container
 #     UNITY_EMAIL + UNITY_PASSWORD (+ UNITY_SERIAL)                     batchmode activation, GameCI style
@@ -23,6 +24,28 @@ IMAGE="${SINJID_UNITY_IMAGE:-unityci/editor:ubuntu-${UNITY_VERSION}-android-4.0.
 
 # shellcheck disable=SC1090
 [ -f "$HOME/.android-keystores/sinjid.env" ] && . "$HOME/.android-keystores/sinjid.env"
+# Optional: read UNITY_EMAIL / UNITY_PASSWORD / UNITY_SERIAL from a Bitwarden Secrets Manager project
+# (SINJID_BWS_PROJECT; token from BWS_ACCESS_TOKEN or ~/.config/bws/token). Values are never printed.
+if [ -n "${SINJID_BWS_PROJECT:-}" ] && [ -z "${UNITY_EMAIL:-}" ]; then
+  BWS="$(command -v bws || echo "$HOME/.local/bin/bws")"
+  if [ -z "${BWS_ACCESS_TOKEN:-}" ] && [ -f "$HOME/.config/bws/token" ]; then
+    BWS_ACCESS_TOKEN="$(cat "$HOME/.config/bws/token")"; export BWS_ACCESS_TOKEN
+  fi
+  BWS_PROJECT_ID="$("$BWS" project list 2>/dev/null | jq -r --arg n "$SINJID_BWS_PROJECT" '.[]|select(.name==$n).id' | head -1)"
+  if [ -n "$BWS_PROJECT_ID" ]; then
+    BWS_JSON="$("$BWS" secret list "$BWS_PROJECT_ID" 2>/dev/null)"
+    for k in UNITY_EMAIL UNITY_PASSWORD UNITY_SERIAL; do
+      v="$(jq -r --arg k "$k" '.[]|select(.key==$k).value' <<<"$BWS_JSON" 2>/dev/null | head -1)"
+      [ -n "$v" ] && export "$k=$v"
+    done
+    unset BWS_JSON v
+    found=""; for k in UNITY_EMAIL UNITY_PASSWORD UNITY_SERIAL; do [ -n "${!k:-}" ] && found="$found $k"; done
+    echo "Unity credentials from Bitwarden project $SINJID_BWS_PROJECT:${found:- none}"
+  else
+    echo "WARNING: Bitwarden project $SINJID_BWS_PROJECT is not readable; skipping." >&2
+  fi
+fi
+
 if [ -z "${SINJID_KEYSTORE:-}" ] || [ -z "${SINJID_KEYSTORE_PASS:-}" ] || [ -z "${SINJID_KEY_ALIAS:-}" ] || [ -z "${SINJID_KEY_PASS:-}" ]; then
   echo "WARNING: signing variables are not all set; the APK will be signed with the DEBUG key." >&2
 fi
