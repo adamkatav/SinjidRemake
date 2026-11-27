@@ -10,6 +10,14 @@ public class ResolutionController : MonoBehaviour
 
     public void Start()
     {
+        if (Application.isMobilePlatform)
+        {
+            // Mobile runs full screen at the native resolution: hide the option and its label.
+            resDropdown.gameObject.SetActive(false);
+            Transform label = resDropdown.transform.parent.Find("ResText");
+            if (label != null) label.gameObject.SetActive(false);
+            return;
+        }
         int i = LoadPref();
         resDropdown.value = i;
         SetScreenResolution(i);
@@ -25,6 +33,8 @@ public class ResolutionController : MonoBehaviour
 
     public void SetScreenResolution(int idx)
     {
+        // Windowed resolutions make no sense on phones and tablets.
+        if (Application.isMobilePlatform) return;
 
         switch (idx)
         {
