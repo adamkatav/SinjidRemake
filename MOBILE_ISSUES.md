@@ -1,5 +1,7 @@
 # Mobile issues (Android)
 
+Scope: English. The German and Vietnamese texts were checked for fit but are not maintained (about two thirds of the Vietnamese texts are still German).
+
 Found on 2026-11-27 by reading the code and scenes, by editor checks (`Assets/Editor/TextAudit.cs`), and by playing on an Android 14 emulator (Pixel 7 profile, 2400×1080). "Tested" means seen on the emulator. "From code" means read in the code but not reproduced.
 
 Severity: **High** = progress, items or gold can be lost, or the game cannot be played as intended. **Medium** = wrong result or confusing. **Low** = cosmetic or rare.
@@ -34,8 +36,7 @@ Severity: **High** = progress, items or gold can be lost, or the game cannot be 
 7. **The gambler can make your gold negative.** `GambleScreen.OnStartClicked` takes 20 gold without checking that you have 20 (every other shop checks). Also on PC. *From code.* Fix: `if (GameController.Gold < 20) return;`.
 8. **The small "△ USE" hint next to the mana potion uses a life potion.** `BottomView/manapotions/Icon (2)` calls `OnLifepotionClicked`. Also on PC. *From code.* Fix: change the call to `OnManapotionClicked` in `WorldScene`.
 9. **"Delete All Data" has no confirmation.** One tap in Options deletes the saved game (`PlayerPrefs.DeleteAll()`). Fix: Yes/No dialog first.
-10. **Vietnamese is mostly German.** 304 of the 461 Vietnamese texts are the German text (for example the main menu, all item names, most dialogs). Choosing the Vietnamese flag gives a German game with some Vietnamese. Fix: translate, or hide the VN flag until done.
-11. **Potions, food and heals can be wasted at full life/mana/energy.** `UseLifePotion`/`UseManaPotion` take the potion and then clamp the value. On a phone, the HUD potion icons are small and close together, so accidental taps are more likely. Fix: do nothing when already full.
+10. **Potions, food and heals can be wasted at full life/mana/energy.** `UseLifePotion`/`UseManaPotion` take the potion and then clamp the value. On a phone, the HUD potion icons are small and close together, so accidental taps are more likely. Fix: do nothing when already full.
 
 ### Low
 
