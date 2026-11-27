@@ -17,6 +17,19 @@ https://dundun2339.itch.io/sinjid-remake
 # Android Build
 Not released yet
 
+# Building for Android
+Requirements: Unity 6000.2.6f2 with Android Build Support, or podman/docker (the script then uses the GameCI image `unityci/editor:ubuntu-6000.2.6f2-android-4.0.0`, which contains the Android SDK, NDK and JDK).
+
+1. Unity license: for the container, put your license file at `~/.local/share/unity3d/Unity/Unity_lic.ulf` (or set `UNITY_LICENSE_FILE`), or set `UNITY_EMAIL` and `UNITY_PASSWORD` (plus `UNITY_SERIAL` for Plus/Pro).
+2. Signing (optional): create `~/.android-keystores/sinjid.env` that exports `SINJID_KEYSTORE`, `SINJID_KEYSTORE_PASS`, `SINJID_KEY_ALIAS` and `SINJID_KEY_PASS`. Without it the APK is signed with the debug key.
+3. Run:
+
+```sh
+scripts/build-android.sh
+```
+
+The APK is written to `Builds/Android/SinjidRemake-<version>.apk`, the Unity log to `Builds/android-build.log`. Set `SINJID_UNITY_MODE=local` or `docker` to force a route, `UNITY_PATH` to pick a local editor, and `SINJID_PACKAGE_ID` to change the package name (default `com.adamkatav.sinjidremake`).
+
 # Controls:
 
 WASD - Move
