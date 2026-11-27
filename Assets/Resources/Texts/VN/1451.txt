@@ -1,6 +1,6 @@
 Wähle ein Training.
 Jeder Angriff kostet Energie,
-aber bringt Ehrfahrungspunkte.
+aber bringt Erfahrungspunkte.
 
 Du kämpfst gegen ein unbewegliches Ziel, das bestimmte Magische Angriffe ausführen kann.
 

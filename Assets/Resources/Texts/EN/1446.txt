@@ -1,1 +1,2 @@
-Energy Required: 10 per hitEXP received: 20 per hit
+Energy Required: 10 per hit
+EXP received: 20 per hit
