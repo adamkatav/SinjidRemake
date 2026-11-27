@@ -1022,6 +1022,7 @@ GameObject:
   - component: {fileID: 182721289}
   - component: {fileID: 182721288}
   - component: {fileID: 182721290}
+  - component: {fileID: 182721291}
   m_Layer: 5
   m_Name: StartFrame
   m_TagString: Untagged
@@ -1103,6 +1104,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DefaultMenuButtonHandler
   defaultbutton: {fileID: 1247869701}
   closeWithKreis: 1
+--- !u!114 &182721291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 182721286}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
+  m_AspectMode: 3
+  m_AspectRatio: 1.3043479
 --- !u!1 &199597736
 GameObject:
   m_ObjectHideFlags: 0
@@ -1676,6 +1691,8 @@ GameObject:
   m_Component:
   - component: {fileID: 286218735}
   - component: {fileID: 286218736}
+  - component: {fileID: 286218738}
+  - component: {fileID: 286218737}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -1711,6 +1728,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 286218734}
   m_CullTransparentMesh: 1
+--- !u!114 &286218737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286218734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
+  m_HorizontalFit: 0
+  m_VerticalFit: 2
+--- !u!114 &286218738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286218734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 10
+    m_Bottom: 10
+  m_ChildAlignment: 0
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &297600139
 GameObject:
   m_ObjectHideFlags: 0
@@ -2554,7 +2611,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7aa407024342aa74d906ed35a4c440ea, type: 3}
+    m_Font: {fileID: 12800000, guid: e43628a1cb7540c39c5886444516ca55, type: 3}
     m_FontSize: 16
     m_FontStyle: 1
     m_BestFit: 0
@@ -3095,6 +3152,7 @@ GameObject:
   - component: {fileID: 633822324}
   - component: {fileID: 633822327}
   - component: {fileID: 633822326}
+  - component: {fileID: 633822328}
   m_Layer: 5
   m_Name: LoadingScreen
   m_TagString: Untagged
@@ -3160,6 +3218,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 633822323}
   m_CullTransparentMesh: 1
+--- !u!114 &633822328
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 633822323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
+  m_AspectMode: 3
+  m_AspectRatio: 1.3043479
 --- !u!1 &638369945
 GameObject:
   m_ObjectHideFlags: 0
@@ -3652,9 +3724,9 @@ MonoBehaviour:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
     m_FontSize: 14
     m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 1
-    m_MaxSize: 40
+    m_BestFit: 1
+    m_MinSize: 8
+    m_MaxSize: 14
     m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4196,6 +4268,7 @@ GameObject:
   - component: {fileID: 804835969}
   - component: {fileID: 804835968}
   - component: {fileID: 804835970}
+  - component: {fileID: 804835971}
   m_Layer: 5
   m_Name: WelcomeFrame
   m_TagString: Untagged
@@ -4277,6 +4350,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DefaultMenuButtonHandler
   defaultbutton: {fileID: 136073043}
   closeWithKreis: 0
+--- !u!114 &804835971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 804835966}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
+  m_AspectMode: 3
+  m_AspectRatio: 1.3043479
 --- !u!1 &811219075
 GameObject:
   m_ObjectHideFlags: 0
@@ -4901,9 +4988,9 @@ MonoBehaviour:
     m_Font: {fileID: 12800000, guid: 427debe2fd695934087178888c513f36, type: 3}
     m_FontSize: 16
     m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 1
-    m_MaxSize: 40
+    m_BestFit: 1
+    m_MinSize: 9
+    m_MaxSize: 16
     m_Alignment: 1
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -5336,7 +5423,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7aa407024342aa74d906ed35a4c440ea, type: 3}
+    m_Font: {fileID: 12800000, guid: e43628a1cb7540c39c5886444516ca55, type: 3}
     m_FontSize: 16
     m_FontStyle: 1
     m_BestFit: 0
@@ -5430,7 +5517,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7aa407024342aa74d906ed35a4c440ea, type: 3}
+    m_Font: {fileID: 12800000, guid: e43628a1cb7540c39c5886444516ca55, type: 3}
     m_FontSize: 16
     m_FontStyle: 1
     m_BestFit: 0
@@ -5779,6 +5866,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1110043117}
   - component: {fileID: 1110043120}
+  - component: {fileID: 1110043122}
+  - component: {fileID: 1110043121}
   m_Layer: 5
   m_Name: Content
   m_TagString: Untagged
@@ -5814,6 +5903,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1110043116}
   m_CullTransparentMesh: 1
+--- !u!114 &1110043121
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1110043116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3245ec927659c4140ac4f8d17403cc18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
+  m_HorizontalFit: 0
+  m_VerticalFit: 2
+--- !u!114 &1110043122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1110043116}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59f8146938fff824cb5fd77236b75775, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
+  m_Padding:
+    m_Left: 0
+    m_Right: 0
+    m_Top: 10
+    m_Bottom: 10
+  m_ChildAlignment: 0
+  m_Spacing: 0
+  m_ChildForceExpandWidth: 1
+  m_ChildForceExpandHeight: 0
+  m_ChildControlWidth: 1
+  m_ChildControlHeight: 1
+  m_ChildScaleWidth: 0
+  m_ChildScaleHeight: 0
+  m_ReverseArrangement: 0
 --- !u!1 &1138285298
 GameObject:
   m_ObjectHideFlags: 0
@@ -5994,6 +6123,7 @@ GameObject:
   - component: {fileID: 1204635114}
   - component: {fileID: 1204635116}
   - component: {fileID: 1204635117}
+  - component: {fileID: 1204635118}
   m_Layer: 5
   m_Name: ChooseCharacterFrame
   m_TagString: Untagged
@@ -6048,6 +6178,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DefaultMenuButtonHandler
   defaultbutton: {fileID: 1266648550}
   closeWithKreis: 1
+--- !u!114 &1204635118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1204635113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
+  m_AspectMode: 3
+  m_AspectRatio: 1.3043479
 --- !u!1 &1215374669
 GameObject:
   m_ObjectHideFlags: 0
@@ -8836,6 +8980,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1749382464}
   - component: {fileID: 1749382465}
+  - component: {fileID: 1749382466}
   m_Layer: 5
   m_Name: MainMenuFrame
   m_TagString: Untagged
@@ -8886,6 +9031,20 @@ MonoBehaviour:
   closeWithKreis: 0
   optionsFrame: {fileID: 1546488860}
   defaultOptionButton: {fileID: 100358986}
+--- !u!114 &1749382466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1749382463}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
+  m_AspectMode: 3
+  m_AspectRatio: 1.3043479
 --- !u!1 &1752800316
 GameObject:
   m_ObjectHideFlags: 0
@@ -9873,7 +10032,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7aa407024342aa74d906ed35a4c440ea, type: 3}
+    m_Font: {fileID: 12800000, guid: e43628a1cb7540c39c5886444516ca55, type: 3}
     m_FontSize: 16
     m_FontStyle: 1
     m_BestFit: 0
@@ -9967,7 +10126,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7aa407024342aa74d906ed35a4c440ea, type: 3}
+    m_Font: {fileID: 12800000, guid: e43628a1cb7540c39c5886444516ca55, type: 3}
     m_FontSize: 16
     m_FontStyle: 1
     m_BestFit: 0
@@ -10078,9 +10237,9 @@ MonoBehaviour:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
     m_FontSize: 14
     m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 1
-    m_MaxSize: 40
+    m_BestFit: 1
+    m_MinSize: 8
+    m_MaxSize: 14
     m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -10921,7 +11080,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 7aa407024342aa74d906ed35a4c440ea, type: 3}
+    m_Font: {fileID: 12800000, guid: e43628a1cb7540c39c5886444516ca55, type: 3}
     m_FontSize: 16
     m_FontStyle: 1
     m_BestFit: 0
@@ -11108,9 +11267,9 @@ MonoBehaviour:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
     m_FontSize: 14
     m_FontStyle: 0
-    m_BestFit: 0
-    m_MinSize: 1
-    m_MaxSize: 40
+    m_BestFit: 1
+    m_MinSize: 8
+    m_MaxSize: 14
     m_Alignment: 0
     m_AlignByGeometry: 0
     m_RichText: 1

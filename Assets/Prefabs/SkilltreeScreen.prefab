@@ -10258,7 +10258,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 576ee52716d6de74da47a797e29a34ce, type: 3}
+    m_Font: {fileID: 12800000, guid: e43628a1cb7540c39c5886444516ca55, type: 3}
     m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
@@ -11031,7 +11031,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 576ee52716d6de74da47a797e29a34ce, type: 3}
+    m_Font: {fileID: 12800000, guid: e43628a1cb7540c39c5886444516ca55, type: 3}
     m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
