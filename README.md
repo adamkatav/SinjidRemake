@@ -30,6 +30,8 @@ scripts/build-android.sh
 
 The APK is written to `Builds/Android/SinjidRemake-<version>.apk`, the Unity log to `Builds/android-build.log`. Set `SINJID_UNITY_MODE=local` or `docker` to force a route, `UNITY_PATH` to pick a local editor, and `SINJID_PACKAGE_ID` to change the package name (default `com.adamkatav.sinjidremake`).
 
+`scripts/release-android.sh` runs the build, checks the APK with `apksigner` and `aapt2` from the image, and publishes it as a GitHub pre-release (`--no-publish` to skip that step).
+
 # Controls:
 
 WASD - Move
