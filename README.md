@@ -42,6 +42,20 @@ Mouse - UI control
 
 
 
+On Android (touch):
+
+Drag on the left side of the screen - Move (a joystick appears where you touch)
+
+X button on the right - Talk
+
+Potion icons, Inventory and Skills in the bottom bar - use them by tapping
+
+Menus - tap the buttons; close them with their EXIT / X button (the Android Back button does nothing yet)
+
+A Bluetooth game pad should also work with the buttons below (not tested on Android).
+
+
+
 Or with game pad:
 
 Left stick - Move
