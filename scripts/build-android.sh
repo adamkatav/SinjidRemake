@@ -10,6 +10,7 @@
 #   SINJID_KEYSTORE, SINJID_KEYSTORE_PASS, SINJID_KEY_ALIAS, SINJID_KEY_PASS
 #                       release signing; also read from ~/.android-keystores/sinjid.env if present
 #   SINJID_PACKAGE_ID   package name override (default com.adamkatav.sinjidremake)
+#   SINJID_ANDROID_ARCHS  optional ABI list for test builds, e.g. ARM64,X86_64 (the APK name gets a suffix)
 #   SINJID_BWS_PROJECT  Bitwarden Secrets Manager project holding UNITY_EMAIL/UNITY_PASSWORD/UNITY_SERIAL
 #   License (container mode), first match wins:
 #     UNITY_LICENSE_FILE or ~/.local/share/unity3d/Unity/Unity_lic.ulf  mounted into the container
@@ -83,7 +84,7 @@ case "$MODE" in
     RUNTIME="$(find_runtime)"
     [ -n "$RUNTIME" ] || { echo "Neither podman nor docker is installed." >&2; exit 2; }
     RUN=("$RUNTIME" run --rm --security-opt label=disable -v "$PROJECT:/project" -w /project
-         -e SINJID_PACKAGE_ID -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL)
+         -e SINJID_PACKAGE_ID -e SINJID_ANDROID_ARCHS -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL)
 
     LICENSE_FILE="${UNITY_LICENSE_FILE:-$HOME/.local/share/unity3d/Unity/Unity_lic.ulf}"
     if [ -f "$LICENSE_FILE" ]; then
@@ -95,7 +96,7 @@ case "$MODE" in
     fi
 
     if [ -n "${SINJID_KEYSTORE:-}" ]; then
-      RUN+=(-v "$SINJID_KEYSTORE:/keystore/sinjid.keystore:ro" -e SINJID_KEYSTORE=/keystore/sinjid.keystore
+      RUN+=(-v "$SINJID_KEYSTORE:/root/.android-keystores/sinjid.keystore:ro" -e SINJID_KEYSTORE=/root/.android-keystores/sinjid.keystore
             -e SINJID_KEYSTORE_PASS -e SINJID_KEY_ALIAS -e SINJID_KEY_PASS)
     fi
 
@@ -103,20 +104,29 @@ case "$MODE" in
     # Activation output goes to a file inside the container so it never reaches this terminal.
     INNER='
       set -u
+      LC=/opt/unity/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
       activated=0
       if [ ! -f /root/.local/share/unity3d/Unity/Unity_lic.ulf ] && [ -n "${UNITY_EMAIL:-}" ]; then
         if [ -n "${UNITY_SERIAL:-}" ]; then
           unity-editor -batchmode -nographics -quit -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -serial "$UNITY_SERIAL" -logFile /tmp/activate.log >/dev/null 2>&1
         else
-          unity-editor -batchmode -nographics -quit -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile /tmp/activate.log >/dev/null 2>&1
+          # Personal: claim the seat with the licensing client (falls back to Personal Edition).
+          "$LC" --activate-all --include-personal --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" >/tmp/activate.log 2>&1
         fi
         a=$?; [ $a -eq 0 ] || { echo "Unity activation failed (exit $a)."; exit $a; }
+        "$LC" --showEntitlements 2>/dev/null | grep -q "com.unity.editor.headless" || { echo "Unity activation gave no headless entitlement."; exit 3; }
+        echo "Unity license activated."
         activated=1
       fi
       unity-editor "$@" -projectPath /project -logFile /project/'"$LOG_REL"'
       s=$?
-      if [ $activated -eq 1 ] && [ -n "${UNITY_SERIAL:-}" ]; then
-        unity-editor -batchmode -nographics -quit -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile /tmp/return.log >/dev/null 2>&1
+      # Each container is a new machine to Unity: give the activation back.
+      if [ $activated -eq 1 ]; then
+        if [ -n "${UNITY_SERIAL:-}" ]; then
+          unity-editor -batchmode -nographics -quit -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile /tmp/return.log >/dev/null 2>&1
+        else
+          "$LC" --deactivate-all --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" >/tmp/return.log 2>&1
+        fi
       fi
       exit $s'
     "${RUN[@]}" "$IMAGE" bash -c "$INNER" unity "${UNITY_ARGS[@]}"
@@ -127,7 +137,8 @@ esac
 set -e
 
 VERSION="$(sed -n 's/^  bundleVersion: //p' "$PROJECT/ProjectSettings/ProjectSettings.asset" | tr -d '\r')"
-APK="$PROJECT/Builds/Android/SinjidRemake-$VERSION.apk"
+SUFFIX=""; [ -n "${SINJID_ANDROID_ARCHS:-}" ] && SUFFIX="-$(echo "$SINJID_ANDROID_ARCHS" | tr -d ' ' | tr ',' '-' | tr '[:upper:]' '[:lower:]')"
+APK="$PROJECT/Builds/Android/SinjidRemake-$VERSION$SUFFIX.apk"
 if [ "$STATUS" -eq 0 ] && [ -f "$APK" ]; then
   echo "Build succeeded: $APK"
 else
