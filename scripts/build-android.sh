@@ -9,6 +9,7 @@
 #   SINJID_UNITY_IMAGE  container image (default unityci/editor:ubuntu-6000.2.6f2-android-4.0.0)
 #   SINJID_KEYSTORE, SINJID_KEYSTORE_PASS, SINJID_KEY_ALIAS, SINJID_KEY_PASS
 #                       release signing; also read from ~/.android-keystores/sinjid.env if present
+#   SINJID_EXECUTE_METHOD  run another editor method instead of the build (e.g. TextAudit.Run)
 #   SINJID_PACKAGE_ID   package name override (default com.adamkatav.sinjidremake)
 #   SINJID_ANDROID_ARCHS  optional ABI list for test builds, e.g. ARM64,X86_64 (the APK name gets a suffix)
 #   SINJID_BWS_PROJECT  Bitwarden Secrets Manager project holding UNITY_EMAIL/UNITY_PASSWORD/UNITY_SERIAL
@@ -69,7 +70,8 @@ if [ "$MODE" = auto ]; then
 fi
 
 mkdir -p "$PROJECT/Builds"
-UNITY_ARGS=(-batchmode -nographics -quit -buildTarget Android -executeMethod BuildScript.Android)
+METHOD="${SINJID_EXECUTE_METHOD:-BuildScript.Android}"
+UNITY_ARGS=(-batchmode -nographics -quit -buildTarget Android -executeMethod "$METHOD")
 echo "Mode: $MODE. Log: $PROJECT/$LOG_REL (tail -f it to watch the build)."
 
 set +e
@@ -135,6 +137,11 @@ case "$MODE" in
   *) echo "Unknown SINJID_UNITY_MODE: $MODE" >&2; exit 2 ;;
 esac
 set -e
+
+if [ "$METHOD" != BuildScript.Android ]; then
+  echo "$METHOD finished with exit code $STATUS. Log: $PROJECT/$LOG_REL"
+  exit "$STATUS"
+fi
 
 VERSION="$(sed -n 's/^  bundleVersion: //p' "$PROJECT/ProjectSettings/ProjectSettings.asset" | tr -d '\r')"
 SUFFIX=""; [ -n "${SINJID_ANDROID_ARCHS:-}" ] && SUFFIX="-$(echo "$SINJID_ANDROID_ARCHS" | tr -d ' ' | tr ',' '-' | tr '[:upper:]' '[:lower:]')"
