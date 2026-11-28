@@ -172,6 +172,7 @@ public class CombatController : MonoBehaviour
 
     public void Start()
     {
+        Time.timeScale = AnimationSpeedButton.Speed; // fight animation speed from Options
         // Just for debugging!
         //GameController.LoadAllPrefs();
         //GameController.Eng = 50;
@@ -1419,5 +1420,10 @@ public class CombatController : MonoBehaviour
         yield return new WaitForSeconds(1f);
         FXSystem.SpawnEffect(FXSystem.FxId.TRIPLE_LASER, player.go.transform.position, false);
 
+    }
+
+    void OnDestroy()
+    {
+        Time.timeScale = 1f; // the world runs at normal speed
     }
 }
