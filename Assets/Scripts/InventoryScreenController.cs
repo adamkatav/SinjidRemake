@@ -195,12 +195,12 @@ public class InventoryScreenController : DefaultMenuButtonHandler
         if (picketItem == null)
         {
             Item shopitem = GameController.GetShopItem(idx);
+            if (shopitem == null) return;
+            SetSelectedItem(shopitem);
             if (!TouchConfirm.Ready(shopSlots[idx]))
-            {
-                SetSelectedItem(shopitem); // first tap on touch: show the item, the second tap buys
-                return;
-            }
-            TryBuy(shopitem);
+                return; // first tap on touch: show the item
+            // then ask; after Yes the item is in hand and the player puts it where it should go
+            GameController.ConfirmPurchase(Localization.GetText(shopitem.displaynameTextId), shopitem.value, () => TryBuy(shopitem));
         }
     }
 

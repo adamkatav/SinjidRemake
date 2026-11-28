@@ -66,26 +66,14 @@ public class FoodScreenController : DefaultMenuButtonHandler
 
     public void OnButtonClicked(int idx)
     {
+        OnButtonSelected(idx);
         if (!TouchConfirm.Ready(descriptions[idx]))
-        {
-            OnButtonSelected(idx); // first tap on touch: show price and effect, the second tap buys
-            return;
-        }
-        switch (idx)
-        {
-            case 0:
-                BuyFood(15, 50, 15, 15);
-                break;
-            case 1:
-                BuyFood(5, 20, 5, 5);
-                break;
-            case 2:
-                BuyFood(20, 60, 20, 20);
-                break;
-            case 3:
-                BuyFood(1, 2, 2, 2);
-                break;
-        }
+            return; // first tap on touch: show price and effect
+        // price, energy, life, mana; names are texts 1305-1308 (Onigiri, Maki, Ramen, Sake)
+        int[][] food = { new[] { 15, 50, 15, 15 }, new[] { 5, 20, 5, 5 }, new[] { 20, 60, 20, 20 }, new[] { 1, 2, 2, 2 } };
+        if (idx < 0 || idx >= food.Length) return;
+        int[] f = food[idx];
+        GameController.ConfirmPurchase(Localization.GetText(1305 + idx), f[0], () => BuyFood(f[0], f[1], f[2], f[3]));
     }
 
     private void BuyFood(int price,int ep, int hp, int mp)

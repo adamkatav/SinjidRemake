@@ -168,7 +168,9 @@ public class GameController : MonoBehaviour
         // Android Back button / gesture (Escape): close the open menu, or offer the main menu in the world
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (currentMenuButtonHandler != null)
+            if (currentMenu == yesnoDialog && dialogOptionNo != null)
+                OnNoClicked(); // Back = No (e.g. returns to the shop)
+            else if (currentMenuButtonHandler != null)
                 currentMenuButtonHandler.Kreis();
             else if (worldPlayer)
                 ShowYesNoDialog(Localization.GetText(2249), Localization.GetText(4001), LoadMainMenuScene, CloseMenu);
@@ -182,7 +184,10 @@ public class GameController : MonoBehaviour
             worldPlayer.Move(0, 0);
             if (kreis)
             {
-                currentMenuButtonHandler.Kreis();
+                if (currentMenu == yesnoDialog && dialogOptionNo != null)
+                    OnNoClicked(); // B/Circle = No (e.g. returns to the shop)
+                else
+                    currentMenuButtonHandler.Kreis();
             }
             else if (space) // kreuz is handled by event system as default submit button
             {
@@ -571,6 +576,16 @@ public class GameController : MonoBehaviour
         infoDialogTitle.text = title;
         infoDialogMessage.text = message;
     }
+    /// <summary>Asks "Buy for N gold?" over the current shop; Yes runs <paramref name="buy"/>. Both answers return to the shop.</summary>
+    public static void ConfirmPurchase(string itemName, int price, Action buy)
+    {
+        if (!instance || price > Gold) return;
+        GameObject shop = instance.currentMenu;
+        instance.ShowYesNoDialog(itemName, string.Format(Localization.GetText(4005), price),
+            () => { instance.OpenMenu(shop); buy(); },
+            () => instance.OpenMenu(shop));
+    }
+
     public void ShowYesNoDialog(string title, string message, Action yesAction, Action noAction)
     {
         Debug.Log("ShowYesNoDialog");

@@ -43,6 +43,11 @@ public class PotionScreenController : DefaultMenuButtonHandler
 
     public void OnLifepotion()
     {
+        if (TouchConfirm.Ready("potion.life"))
+            GameController.ConfirmPurchase(Localization.GetText(1397), 25, BuyLifepotion);
+    }
+    void BuyLifepotion()
+    {
         if (GameController.Gold >= 25)
         {
             GameController.Gold -= 25;
@@ -51,6 +56,11 @@ public class PotionScreenController : DefaultMenuButtonHandler
         }
     }
     public void OnManapotion()
+    {
+        if (TouchConfirm.Ready("potion.mana"))
+            GameController.ConfirmPurchase(Localization.GetText(1398), 15, BuyManapotion);
+    }
+    void BuyManapotion()
     {
         if (GameController.Gold >= 15)
         {

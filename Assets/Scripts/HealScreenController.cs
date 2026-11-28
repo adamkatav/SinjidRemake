@@ -40,6 +40,11 @@ public class HealScreenController : DefaultMenuButtonHandler
 
     public void OnLifeHeal()
     {
+        if (TouchConfirm.Ready("heal.OnLifeHeal"))
+            GameController.ConfirmPurchase(Localization.GetText(1413), 10, BuyLifeHeal);
+    }
+    void BuyLifeHeal()
+    {
         if (GameController.Gold >= 10)
         {
             GameController.Gold -= 10;
@@ -49,6 +54,11 @@ public class HealScreenController : DefaultMenuButtonHandler
         }
     }
     public void OnManaHeal()
+    {
+        if (TouchConfirm.Ready("heal.OnManaHeal"))
+            GameController.ConfirmPurchase(Localization.GetText(1415), 5, BuyManaHeal);
+    }
+    void BuyManaHeal()
     {
         if (GameController.Gold >= 5)
         {
@@ -60,6 +70,11 @@ public class HealScreenController : DefaultMenuButtonHandler
     }
 
     public void OnHealAll()
+    {
+        if (TouchConfirm.Ready("heal.OnHealAll"))
+            GameController.ConfirmPurchase(Localization.GetText(1417), 20, BuyHealAll);
+    }
+    void BuyHealAll()
     {
         if (GameController.Gold >= 20)
         {
@@ -73,6 +88,11 @@ public class HealScreenController : DefaultMenuButtonHandler
     }
 
     public void OnRestoration()
+    {
+        if (TouchConfirm.Ready("heal.OnRestoration"))
+            GameController.ConfirmPurchase(Localization.GetText(1419), 30, BuyRestoration);
+    }
+    void BuyRestoration()
     {
         if (GameController.Gold >= 30)
         {

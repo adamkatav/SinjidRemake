@@ -7,18 +7,31 @@ using UnityEngine;
 /// </summary>
 public static class TouchConfirm
 {
-    private static Object armed;
+    private static object armed;
 
     /// <summary>True when the action on <paramref name="target"/> should run now.</summary>
-    public static bool Ready(Object target)
+    public static bool Ready(object target)
     {
+        if (WasDrag) return false; // a drag is never a tap
         if (!IsTouch) { armed = null; return true; }
-        if (armed == target) { armed = null; return true; }
+        if (Equals(armed, target)) { armed = null; return true; }
         armed = target;
         return false;
     }
 
     public static void Clear() { armed = null; }
+
+    /// <summary>True when the finger moved more than about 3 mm between touching and lifting.</summary>
+    public static bool WasDrag
+    {
+        get
+        {
+            if (Input.touchCount == 0) return false;
+            Touch t = Input.GetTouch(0);
+            float limit = Screen.dpi > 0 ? Screen.dpi * 0.12f : 30f;
+            return (t.position - t.rawPosition).magnitude > limit;
+        }
+    }
 
     /// <summary>True while a finger is on the screen (also in the frame the finger is lifted).</summary>
     public static bool IsTouch => Input.touchCount > 0;
