@@ -10,6 +10,7 @@
 #   SINJID_KEYSTORE, SINJID_KEYSTORE_PASS, SINJID_KEY_ALIAS, SINJID_KEY_PASS
 #                       release signing; also read from ~/.android-keystores/sinjid.env if present
 #   SINJID_EXECUTE_METHOD  run another editor method instead of the build (e.g. TextAudit.Run)
+#   SINJID_VERSION_CODE Android versionCode (default: number of git commits, so it grows with every release)
 #   SINJID_PACKAGE_ID   package name override (default com.adamkatav.sinjidremake)
 #   SINJID_ANDROID_ARCHS  optional ABI list for test builds, e.g. ARM64,X86_64 (the APK name gets a suffix)
 #   SINJID_BWS_PROJECT  Bitwarden Secrets Manager project holding UNITY_EMAIL/UNITY_PASSWORD/UNITY_SERIAL
@@ -71,6 +72,8 @@ fi
 
 mkdir -p "$PROJECT/Builds"
 METHOD="${SINJID_EXECUTE_METHOD:-BuildScript.Android}"
+# versionCode must grow with every release: use the number of commits
+export SINJID_VERSION_CODE="${SINJID_VERSION_CODE:-$(git -C "$PROJECT" rev-list --count HEAD 2>/dev/null || echo 1)}"
 UNITY_ARGS=(-batchmode -nographics -quit -buildTarget Android -executeMethod "$METHOD")
 echo "Mode: $MODE. Log: $PROJECT/$LOG_REL (tail -f it to watch the build)."
 
@@ -86,7 +89,7 @@ case "$MODE" in
     RUNTIME="$(find_runtime)"
     [ -n "$RUNTIME" ] || { echo "Neither podman nor docker is installed." >&2; exit 2; }
     RUN=("$RUNTIME" run --rm --security-opt label=disable -v "$PROJECT:/project" -w /project
-         -e SINJID_PACKAGE_ID -e SINJID_ANDROID_ARCHS -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL)
+         -e SINJID_PACKAGE_ID -e SINJID_VERSION_CODE -e SINJID_ANDROID_ARCHS -e UNITY_EMAIL -e UNITY_PASSWORD -e UNITY_SERIAL)
 
     LICENSE_FILE="${UNITY_LICENSE_FILE:-$HOME/.local/share/unity3d/Unity/Unity_lic.ulf}"
     if [ -f "$LICENSE_FILE" ]; then

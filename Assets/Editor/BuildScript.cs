@@ -11,6 +11,7 @@ using UnityEngine;
 ///   Unity -batchmode -nographics -quit -projectPath . -buildTarget Android -executeMethod BuildScript.Android
 /// Environment variables:
 ///   SINJID_PACKAGE_ID     package name (default com.adamkatav.sinjidremake)
+///   SINJID_VERSION_CODE   Android versionCode (build-android.sh: number of git commits)
 ///   SINJID_ANDROID_ARCHS  optional, e.g. "ARM64,X86_64" for an emulator test build; the APK name gets a suffix
 ///   SINJID_KEYSTORE, SINJID_KEYSTORE_PASS, SINJID_KEY_ALIAS, SINJID_KEY_PASS
 ///                         release signing; if any is missing the build uses the debug key
@@ -34,6 +35,8 @@ public static class BuildScript
             string packageId = Env("SINJID_PACKAGE_ID") ?? DefaultPackageId;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, packageId);
             EditorUserBuildSettings.buildAppBundle = false;
+            if (int.TryParse(Env("SINJID_VERSION_CODE"), out int versionCode))
+                PlayerSettings.Android.bundleVersionCode = versionCode; // must grow for every update (F-Droid, Play)
             ConfigureSigning();
 
             string[] scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
