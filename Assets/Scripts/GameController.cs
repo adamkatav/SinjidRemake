@@ -112,8 +112,8 @@ public class GameController : MonoBehaviour
     {
         if (Application.isMobilePlatform && touchPad)
         {
-            // Show the touch controls only while the world HUD is visible (hidden in menus).
-            bool show = bottomview && bottomview.activeInHierarchy;
+            // Show the touch controls only in the world, not while a menu or dialog is open.
+            bool show = currentMenu == null && bottomview && bottomview.activeInHierarchy;
             if (touchPad.gameObject.activeSelf != show) touchPad.gameObject.SetActive(show);
             if (interactButton && interactButton.activeSelf != show) interactButton.SetActive(show);
         }
@@ -163,6 +163,16 @@ public class GameController : MonoBehaviour
             {
                 Debug.Log("No UI object is currently selected.");
             }
+        }
+
+        // Android Back button / gesture (Escape): close the open menu, or offer the main menu in the world
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            if (currentMenuButtonHandler != null)
+                currentMenuButtonHandler.Kreis();
+            else if (worldPlayer)
+                ShowYesNoDialog(Localization.GetText(2249), Localization.GetText(4001), LoadMainMenuScene, CloseMenu);
+            return;
         }
 
         // Button handling in menu
@@ -241,6 +251,7 @@ public class GameController : MonoBehaviour
 
     public void OnInteractPressed()
     {
+        if (currentMenu) return; // the touch button must not act behind a dialog
         Interaction();
     }
 
@@ -531,6 +542,8 @@ public class GameController : MonoBehaviour
 
     public void OpenMenu(GameObject menu)
     {
+        if (currentMenuButtonHandler && !currentMenuButtonHandler.PrepareClose())
+            return;
         if (currentMenu)
             currentMenu.SetActive(false); // deactivate previous menu
         currentMenu = menu;
@@ -1165,6 +1178,8 @@ public class GameController : MonoBehaviour
 
     public static void CloseMenu()
     {
+        if (instance && instance.currentMenuButtonHandler && !instance.currentMenuButtonHandler.PrepareClose())
+            return; // e.g. the inventory has no room for the item in hand
         if (instance && instance.currentMenu)
         {
             instance.currentMenu.SetActive(false);
@@ -1297,5 +1312,6 @@ public class GameController : MonoBehaviour
         PlayerPrefs.SetInt("darkgatestageLevel", darkgatestage.currentLevel);
         PlayerPrefs.SetInt("prestigeLevel", prestigeLevel);
         PlayerPrefs.SetInt("pubhostDialogProgress", pubhostDialogProgress);
+        PlayerPrefs.Save(); // write to disk now: Android can kill the app without a normal quit
     }
 }

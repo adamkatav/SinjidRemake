@@ -43395,7 +43395,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1941530843}
         m_TargetAssemblyTypeName: UIEventWrapper, Assembly-CSharp
-        m_MethodName: OnLifepotionClicked
+        m_MethodName: OnManapotionClicked
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

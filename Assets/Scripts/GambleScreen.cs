@@ -23,7 +23,7 @@ public class GambleScreen : DefaultMenuButtonHandler
 
     public void OnStartClicked()
     {
-        if (!gameStarted)
+        if (!gameStarted && GameController.Gold >= 20)
         {
             AddGold(-20);
             Mix();

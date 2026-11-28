@@ -9,6 +9,7 @@ public class DefaultMenuButtonHandler : MonoBehaviour
 
     public virtual void OnEnable()
     {
+        TouchConfirm.Clear();
         defaultbutton.Select();
     }
     public virtual void Kreuz()
@@ -27,6 +28,12 @@ public class DefaultMenuButtonHandler : MonoBehaviour
         Debug.Log("DefaultMenuButtonHandler.Kreis()");
         if (closeWithKreis)
             GameController.CloseMenu();
+    }
+
+    /// <summary>Called before the menu closes or another menu replaces it. Return false to keep it open.</summary>
+    public virtual bool PrepareClose()
+    {
+        return true;
     }
 
     public virtual void Kasten()

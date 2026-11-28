@@ -80,8 +80,31 @@ public class InventoryScreenController : DefaultMenuButtonHandler
     public override void Kreis()
     {
         Debug.Log("InventoryScreenController.Kreis()");
-        if (picketItem == null)  // prevent losing the item in hand
-            GameController.CloseMenu();
+        GameController.CloseMenu(); // PrepareClose() puts the item in hand away first
+    }
+
+    /// <summary>Puts the item in hand back (inventory, else its empty equipment slot). False if there is no room.</summary>
+    public override bool PrepareClose()
+    {
+        if (picketItem == null)
+            return true;
+        bool stored = GameController.TryPutInventory(picketItem);
+        if (!stored && picketItem.strengthRequired <= GameController.Strength)
+        {
+            switch (picketItem.type)
+            {
+                case Item.Type.Weapon: if (GameController.Weapon == null) { GameController.Weapon = picketItem; stored = true; } break;
+                case Item.Type.Shield: if (GameController.Shield == null) { GameController.Shield = picketItem; stored = true; } break;
+                case Item.Type.Head_Gear: if (GameController.Headgear == null) { GameController.Headgear = picketItem; stored = true; } break;
+                case Item.Type.Suit: if (GameController.Suit == null) { GameController.Suit = picketItem; stored = true; } break;
+            }
+        }
+        if (stored)
+        {
+            picketItem = null;
+            Sync();
+        }
+        return stored;
     }
     public override void Kasten()
     {
@@ -151,14 +174,12 @@ public class InventoryScreenController : DefaultMenuButtonHandler
     public override void L1()
     {
         Debug.Log("InventoryScreenController.L1()");
-        if (picketItem == null)  // prevent losing the item in hand
-            GameController.OpenSkilltree();
+        GameController.OpenSkilltree();
     }
     public override void R1()
     {
         Debug.Log("InventoryScreenController.R1()");
-        if (picketItem == null)  // prevent losing the item in hand
-            GameController.OpenSkilltree();
+        GameController.OpenSkilltree();
     }
 
     public void OnInventoryslotClicked(int idx)
@@ -174,6 +195,11 @@ public class InventoryScreenController : DefaultMenuButtonHandler
         if (picketItem == null)
         {
             Item shopitem = GameController.GetShopItem(idx);
+            if (!TouchConfirm.Ready(shopSlots[idx]))
+            {
+                SetSelectedItem(shopitem); // first tap on touch: show the item, the second tap buys
+                return;
+            }
             TryBuy(shopitem);
         }
     }

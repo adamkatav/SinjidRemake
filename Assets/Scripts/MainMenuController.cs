@@ -48,7 +48,7 @@ public class MainMenuController : MonoBehaviour
         // kreuz is handled by event system as default submit button
         if (menuButtonHandler != null)
         {
-            if (kreis)
+            if (kreis || Input.GetKeyDown(KeyCode.Escape)) // Escape = Android Back
             {
                 menuButtonHandler.Kreis();
             }
@@ -117,6 +117,7 @@ public class MainMenuController : MonoBehaviour
     {
         Debug.Log("OnClearData");
         PlayerPrefs.DeleteAll();
+        PlayerPrefs.Save();
     }
 
     public void OnViewIntro()

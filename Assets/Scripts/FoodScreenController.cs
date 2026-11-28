@@ -66,6 +66,11 @@ public class FoodScreenController : DefaultMenuButtonHandler
 
     public void OnButtonClicked(int idx)
     {
+        if (!TouchConfirm.Ready(descriptions[idx]))
+        {
+            OnButtonSelected(idx); // first tap on touch: show price and effect, the second tap buys
+            return;
+        }
         switch (idx)
         {
             case 0:

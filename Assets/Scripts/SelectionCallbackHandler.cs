@@ -17,6 +17,7 @@ public class SelectionCallbackHandler : MonoBehaviour, ISelectHandler, IDeselect
     public void OnPointerExit(PointerEventData eventData)
     {
         Debug.Log($"Mouse exited: {gameObject.name}");
+        if (TouchConfirm.IsTouch) return; // touch lifts the finger: keep showing the tapped item
         OnSelectItem?.Invoke(-1);
     }
 

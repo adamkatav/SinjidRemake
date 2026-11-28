@@ -51,6 +51,11 @@ public class SkillTreeButtonController : MonoBehaviour
 
     public void OnClick()
     {
+        if (!TouchConfirm.Ready(this))
+        {
+            OnSelectionChanged(0); // first tap on touch: show the skill, the second tap learns it
+            return;
+        }
         if(skill.CanUpgrade() && GameController.Skillpoints > 0)
         {
             GameController.Skillpoints--;
