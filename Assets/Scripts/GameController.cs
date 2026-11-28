@@ -168,7 +168,9 @@ public class GameController : MonoBehaviour
         // Android Back button / gesture (Escape): close the open menu, or offer the main menu in the world
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            if (currentMenu == yesnoDialog && dialogOptionNo != null)
+            if (ConfirmDialog.IsOpen)
+                ConfirmDialog.Cancel(); // Back = No
+            else if (currentMenu == yesnoDialog && dialogOptionNo != null)
                 OnNoClicked(); // Back = No (e.g. returns to the shop)
             else if (currentMenuButtonHandler != null)
                 currentMenuButtonHandler.Kreis();
@@ -184,7 +186,9 @@ public class GameController : MonoBehaviour
             worldPlayer.Move(0, 0);
             if (kreis)
             {
-                if (currentMenu == yesnoDialog && dialogOptionNo != null)
+                if (ConfirmDialog.IsOpen)
+                    ConfirmDialog.Cancel(); // B/Circle = No
+                else if (currentMenu == yesnoDialog && dialogOptionNo != null)
                     OnNoClicked(); // B/Circle = No (e.g. returns to the shop)
                 else
                     currentMenuButtonHandler.Kreis();

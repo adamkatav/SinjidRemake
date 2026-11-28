@@ -1,0 +1,1 @@
+Stufe {0} lernen? Kostet 1 Skillpunkt.

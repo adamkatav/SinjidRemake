@@ -51,11 +51,20 @@ public class SkillTreeButtonController : MonoBehaviour
 
     public void OnClick()
     {
+        OnSelectionChanged(0);
         if (!TouchConfirm.Ready(this))
-        {
-            OnSelectionChanged(0); // first tap on touch: show the skill, the second tap learns it
+            return; // first tap on touch: show the skill
+        if (!skill.CanUpgrade() || GameController.Skillpoints <= 0)
             return;
-        }
+        // then ask before spending the skill point
+        ConfirmDialog.Show(transform, descriptionPanel ? descriptionPanel.GetComponent<Image>() : null, descriptionTitle.font,
+            Localization.GetText(skill.nameTextId), string.Format(Localization.GetText(4006), skill.currentlevel + 1),
+            Learn, () => OnSelectionChanged(0)); // after No: keep showing the skill
+    }
+
+    void Learn()
+    {
+        OnSelectionChanged(0); // keep showing the skill
         if(skill.CanUpgrade() && GameController.Skillpoints > 0)
         {
             GameController.Skillpoints--;
